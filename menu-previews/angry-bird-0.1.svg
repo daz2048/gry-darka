@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="280" viewBox="0 0 560 280">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ec6ff"/><stop offset="1" stop-color="#d9f2ff"/></linearGradient></defs>
+  <path fill="url(#sky)" d="M0 0h560v280H0z"/>
+  <circle cx="150" cy="260" r="150" fill="#9ad98c"/><circle cx="430" cy="280" r="170" fill="#7cc872"/>
+  <path fill="#fff" d="M60 50a16 16 0 0 1 30-6 14 14 0 0 1 22 12H46a12 12 0 0 1 14-6zM400 36a14 14 0 0 1 26-5 12 12 0 0 1 20 10h-52a10 10 0 0 1 6-5z"/>
+  <path fill="#5f9c3f" d="M0 232h560v10H0z"/><path fill="#7a5230" d="M0 242h560v38H0z"/>
+  <path stroke="#6d4421" stroke-width="9" stroke-linecap="round" fill="none" d="M92 232v-48M92 184l-12-26M92 184l12-26"/>
+  <path stroke="#3b2314" stroke-width="5" stroke-linecap="round" fill="none" d="M80 160 62 176M104 160 62 176"/>
+  <g fill="#fff" opacity=".85"><circle cx="124" cy="150" r="4"/><circle cx="162" cy="128" r="4"/><circle cx="204" cy="116" r="4"/><circle cx="248" cy="116" r="4"/></g>
+  <g transform="translate(62 176)">
+    <path fill="#7f1f17" d="M-6-14l4-12 4 12zM2-14l6-12 2 12z"/>
+    <circle r="18" fill="#d9412f" stroke="#7f1f17" stroke-width="3"/>
+    <ellipse cx="-1" cy="9" rx="11" ry="6" fill="#ee6b58"/>
+    <circle cx="3" cy="-2" r="5" fill="#fff"/><circle cx="11" cy="-2" r="4.5" fill="#fff"/><circle cx="4" cy="-1" r="2" fill="#111"/><circle cx="12" cy="-1" r="2" fill="#111"/>
+    <path stroke="#111" stroke-width="3" stroke-linecap="round" d="M-2-10 8-6M19-9 8-6"/>
+    <path fill="#f5a31a" d="M10 1 22 4 10 8z"/>
+  </g>
+  <g stroke="#4b2e17" stroke-width="3"><rect x="396" y="188" width="14" height="44" fill="#c98a45"/><rect x="470" y="188" width="14" height="44" fill="#c98a45"/><rect x="386" y="172" width="108" height="16" fill="#c98a45"/><rect x="408" y="150" width="14" height="22" fill="#a8e6f2"/><rect x="458" y="150" width="14" height="22" fill="#a8e6f2"/><rect x="400" y="134" width="80" height="16" fill="#c98a45"/></g>
+  <g stroke="#4a6b30" stroke-width="3">
+    <circle cx="440" cy="210" r="20" fill="#8fd35f"/><circle cx="440" cy="114" r="18" fill="#8fd35f"/>
+  </g>
+  <g fill="#fff"><circle cx="432" cy="205" r="5"/><circle cx="448" cy="205" r="5"/><circle cx="433" cy="109" r="4.5"/><circle cx="447" cy="109" r="4.5"/></g>
+  <g fill="#111"><circle cx="432" cy="206" r="2"/><circle cx="448" cy="206" r="2"/><circle cx="433" cy="110" r="2"/><circle cx="447" cy="110" r="2"/></g>
+  <g fill="#6aa141"><ellipse cx="440" cy="217" rx="9" ry="6"/><ellipse cx="440" cy="121" rx="8" ry="5"/></g>
+</svg>
