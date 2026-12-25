@@ -1,6 +1,22 @@
 (() => {
   'use strict';
 
+  const $ = id => document.getElementById(id);
+  const ui = Object.fromEntries(['game', 'overlay', 'sound', 'pause', 'restart', 'shop-open', 'shop-close', 'shop', 'shop-grid',
+    'shop-wallet', 'shop-status', 'wallet', 'score', 'levelname', 'birdsleft', 'hint', 'notice', 'fatal',
+    'panel-menu', 'panel-levels', 'panel-result', 'panel-paused', 'play', 'open-levels', 'level-grid', 'result-title',
+    'result-stars', 'result-detail', 'result-next', 'result-retry', 'result-levels', 'resume', 'paused-levels', 'levels-back',
+  ].map(id => [id, $(id)]));
+
+  function fatal(error) {
+    ui.fatal.hidden = false;
+    if (error) console.error(error);
+  }
+
+  if (!window.AngryLevels || !window.Phaser) {
+    fatal(new Error(!window.AngryLevels ? 'Angry Bird level data failed to load' : 'Phaser failed to load'));
+    return;
+  }
   const { WORLD, SLING, MATERIALS, BIRDS, PIG, LEVEL_COUNT, buildLevel, starsFor } = window.AngryLevels;
 
   const STORAGE_KEY = 'gry_angry_bird_0_1';
@@ -21,13 +37,6 @@
     { id: 'halo', name: 'Halo', price: 80, hat: 'halo', trail: 0xfff2a0 },
     { id: 'crown', name: 'Crown', price: 120, hat: 'crown', trail: 0xffd34d },
   ];
-
-  const $ = id => document.getElementById(id);
-  const ui = Object.fromEntries(['game', 'overlay', 'sound', 'pause', 'restart', 'shop-open', 'shop-close', 'shop', 'shop-grid',
-    'shop-wallet', 'shop-status', 'wallet', 'score', 'levelname', 'birdsleft', 'hint', 'notice', 'fatal',
-    'panel-menu', 'panel-levels', 'panel-result', 'panel-paused', 'play', 'open-levels', 'level-grid', 'result-title',
-    'result-stars', 'result-detail', 'result-next', 'result-retry', 'result-levels', 'resume', 'paused-levels', 'levels-back',
-  ].map(id => [id, $(id)]));
 
   const clamp = Phaser.Math.Clamp;
 
@@ -456,7 +465,7 @@
     }
 
     onDown(pointer) {
-      if (this.paused) return;
+      if (this.paused || this.ending) return;
       if (this.state === 'aiming' && this.aimBird) {
         if (Phaser.Math.Distance.Between(pointer.worldX, pointer.worldY, this.aimBird.x, this.aimBird.y) < 70) {
           this.dragging = true;
@@ -503,7 +512,7 @@
     }
 
     onUp() {
-      if (!this.dragging || !this.aimBird) return;
+      if (this.paused || this.ending || !this.dragging || !this.aimBird) return;
       this.dragging = false;
       const bird = this.aimBird;
       const dx = SLING.x - bird.x;
@@ -578,6 +587,7 @@
         const falloff = 1 - Math.min(1, distance / (BLAST.radius + 20));
         const length = distance || 1;
         const body = item.body;
+        this.M.Sleeping.set(body, false);
         this.M.Body.setVelocity(body, {
           x: body.velocity.x + ((item.x - x) / length) * BLAST.push * falloff,
           y: body.velocity.y + ((item.y - y) / length) * BLAST.push * falloff - 2 * falloff,
@@ -694,6 +704,11 @@
     advance(delta) {
       if (this.state === 'menu' || this.paused) return;
       this.processDirty();
+      if (!this.ending && this.pigs.length === 0 && ['aiming', 'flying', 'settling'].includes(this.state)) {
+        this.ending = true;
+        this.dragging = false;
+        this.endTimer = this.time.delayedCall(1400, () => this.finish(true));
+      }
       if (this.state === 'flying' || this.state === 'settling') {
         this.trailClock += delta;
         this.flying.slice().forEach(bird => {
@@ -704,10 +719,6 @@
           if (out || bird.still > 1200 || bird.age > 9000) this.retireBird(bird);
         });
         if (this.trailClock > 70) this.trailClock = 0;
-        if (!this.ending && this.pigs.length === 0) {
-          this.ending = true;
-          this.endTimer = this.time.delayedCall(1400, () => this.finish(true));
-        }
         if (this.state === 'flying' && this.flying.length === 0) {
           this.state = 'settling';
           this.settleTime = 0;
@@ -736,7 +747,7 @@
       if (this.state === 'won' || this.state === 'lost') return;
       this.ending = true;
       this.state = win ? 'won' : 'lost';
-      const birdsLeft = this.queue.length;
+      const birdsLeft = this.queue.length + (this.aimBird ? 1 : 0);
       if (win) this.score += birdsLeft * 10000;
       audio.play(win ? 'win' : 'lose');
       controller.onResult({
@@ -771,7 +782,7 @@
       ui.overlay.hidden = name === null;
       ['menu', 'levels', 'result', 'paused'].forEach(panel => { ui[`panel-${panel}`].hidden = panel !== name; });
       if (name) {
-        const target = ui[`panel-${name}`].querySelector('button:not([disabled])');
+        const target = ui[`panel-${name}`].querySelector('button:not([disabled]):not([hidden])');
         if (target) target.focus({ preventScroll: true });
       }
     },
@@ -781,7 +792,9 @@
       this.showPanel(null);
       ui.hint.hidden = false;
       ui.pause.disabled = false;
+      ui.pause.setAttribute('aria-pressed', 'false');
       this.scene.begin();
+      ui.game.focus({ preventScroll: true });
     },
     hideHint() { ui.hint.hidden = true; },
     updateHud(scene) {
@@ -839,6 +852,17 @@
     openLevels() {
       this.buildLevelGrid();
       this.showPanel('levels');
+    },
+    levelsFromPause() {
+      const scene = this.scene;
+      scene.state = 'menu';
+      scene.dragging = false;
+      if (scene.endTimer) scene.endTimer.remove(false);
+      scene.endTimer = null;
+      ui.pause.disabled = true;
+      ui.pause.setAttribute('aria-pressed', 'false');
+      this.hideHint();
+      this.openLevels();
     },
     togglePause() {
       const scene = this.scene;
@@ -931,11 +955,6 @@
     },
   };
 
-  function fatal(error) {
-    ui.fatal.hidden = false;
-    if (error) console.error(error);
-  }
-
   function wire() {
     ui.play.addEventListener('click', () => controller.start(controller.level));
     ui['open-levels'].addEventListener('click', () => controller.openLevels());
@@ -944,7 +963,7 @@
     ui['result-retry'].addEventListener('click', () => controller.start(controller.level));
     ui['result-levels'].addEventListener('click', () => controller.openLevels());
     ui.resume.addEventListener('click', () => controller.togglePause());
-    ui['paused-levels'].addEventListener('click', () => { controller.scene.setPaused(false); ui.pause.setAttribute('aria-pressed', 'false'); controller.openLevels(); });
+    ui['paused-levels'].addEventListener('click', () => controller.levelsFromPause());
     ui.pause.addEventListener('click', () => { controller.togglePause(); ui.pause.blur(); });
     ui.restart.addEventListener('click', () => { controller.restart(); ui.restart.blur(); });
     ui.sound.addEventListener('click', () => { controller.toggleSound(); ui.sound.blur(); });
@@ -957,7 +976,24 @@
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (ui.shop.open) return;
       const key = event.key.toLowerCase();
-      if (key === 'p') controller.togglePause();
+      const scene = controller.scene;
+      const gameplayKey = key.startsWith('arrow') || key === ' ';
+      if (gameplayKey && scene && !scene.paused && !scene.ending && ui.overlay.hidden &&
+          !event.target.closest('button, a, input, select, textarea, [contenteditable="true"]')) {
+        if (scene.state === 'aiming' && scene.aimBird && key.startsWith('arrow')) {
+          event.preventDefault();
+          scene.dragging = true;
+          const dx = key === 'arrowleft' ? -8 : key === 'arrowright' ? 8 : 0;
+          const dy = key === 'arrowup' ? -8 : key === 'arrowdown' ? 8 : 0;
+          scene.onMove({ worldX: scene.aimBird.x + dx, worldY: scene.aimBird.y + dy });
+        } else if (key === ' ' && ['aiming', 'flying'].includes(scene.state)) {
+          event.preventDefault();
+          if (!event.repeat) {
+            if (scene.state === 'aiming') scene.onUp();
+            else scene.useAbility();
+          }
+        }
+      } else if (key === 'p') controller.togglePause();
       else if (key === 's') controller.toggleSound();
       else if (key === 'b') controller.openShop();
       else if (key === 'r') controller.restart();

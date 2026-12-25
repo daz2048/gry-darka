@@ -11,6 +11,7 @@ python3 scripts/game-server.py start
 ```
 
 Drag the bird back and release. A dotted path previews the first part of the flight. Tap or click during flight to use the bird's power.
+Alternatively, use the arrow keys to pull the bird and Space to launch; press Space again during flight to use its power. Click the playfield if focus has moved to a toolbar button.
 
 - **Red:** no power. **Blue:** splits into three. **Yellow:** speed boost. **Black:** explodes and pushes nearby blocks and pigs.
 - Wood, stone and glass have different strength and weight. Pigs break from impacts and falls; big pigs with crowns are tougher.
@@ -33,4 +34,4 @@ Progress, coins, skins and the sound setting use `localStorage/gry_angry_bird_0_
 node --test scripts/test_angry_bird.js
 ```
 
-The tests check level data (pigs, bird types, bounds, overlaps) and star rules. Physics and rendering were checked by playing in a browser.
+The tests cover level data, star rules and key gameplay and UI regressions. Physics and rendering can also be checked by playing in a browser.

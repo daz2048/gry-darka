@@ -313,7 +313,7 @@ i sterowania dotykowego.
 
 ### Angry Bird 0.1
 Gra fizyczna z procą: naciągnij ptaka, wystrzel i zburz wieże świń. 20 poziomów, 4 ptaki ze zdolnościami (czerwony, niebieski, żółty, czarny), drewno, kamień i szkło oraz sklep ze skórkami. Interfejs po angielsku, grafika i dźwięki własne.
-- **Sterowanie:** przeciągnij ptaka i puść; dotyk/klik w locie używa zdolności; P: pauza; R: restart; S: dźwięk; B: sklep; H / Esc: menu gier.
+- **Sterowanie:** przeciągnij ptaka i puść albo naciągnij strzałkami i wystrzel spacją; dotyk/klik lub spacja w locie używa zdolności; P: pauza; R: restart; S: dźwięk; B: sklep; H / Esc: menu gier.
 - Postęp, monety i skórki zapisywane lokalnie. Brak zapisu nie blokuje gry.
 - [Zagraj »](angry-bird-0.1/)
 - [Szczegoly](angry-bird-0.1/README.md)
